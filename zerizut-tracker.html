@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Zerizut — 14-Day Mussar Tracker (Local Only)</title>
+
+  <style>
+    :root{
+      /* LIGHT BLUE THEME */
+      --bg:#eef6ff;          /* page background */
+      --paper:#ffffff;       /* cards */
+      --ink:#141414;
+      --muted:#4f5b66;
+      --line:#d6e6ff;        /* borders */
+      --accent:#215e55;      /* deep green */
+      --accent2:#2a78c8;     /* blue accent */
+      --shadow: 0 14px 40px rgba(0,0,0,.08);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--ink);
+      background:
+        radial-gradient(900px 500px at 15% 0%, rgba(33,94,85,.10), transparent 60%),
+        radial-gradient(900px 500px at 85% 10%, rgba(42,120,200,.12), transparent 60%),
+        var(--bg);
+    }
+
+    .wrap{max-width:1100px;margin:0 auto;padding:26px 16px 52px}
+
+    h1{margin:0;font-size:22px;letter-spacing:.2px;line-height:1.2}
+    .sub{margin-top:8px;color:var(--muted);font-size:13.5px;line-height:1.55;max-width:900px}
+
+    .topbar{
+      display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap
+    }
+
+    .badgeRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .badge{
+      background:rgba(255,255,255,.80);
+      border:1px solid rgba(214,230,255,.9);
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      color:var(--muted);
+      box-shadow: 0 2px 10px rgba(0,0,0,.03);
+    }
+
+    .grid{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns: 1.12fr .88fr;
+      gap:14px;
+    }
+    @media (max-width: 940px){ .grid{grid-template-columns:1fr} }
+
+    .card{
+      background: var(--paper);
+      border:1px solid rgba(214,230,255,.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px;
+      position:relative;
+      overflow:hidden;
+    }
+    /* subtle top rule */
+    .card::before{
+      content:"";
+      position:absolute;
+      left:18px; right:18px; top:0;
+      height:3px;
+      background: linear-gradient(90deg, rgba(42,120,200,0), rgba(42,120,200,.60), rgba(42,120,200,0));
+    }
+
+    .card h2{margin:0 0 12px 0;font-size:14px;letter-spacing:.25px}
+
+    label{display:block;color:var(--muted);font-size:12.5px;margin:0 0 6px 2px}
+
+    select,input[type="text"]{
+      width:100%;
+      background:#fff;
+      border:1px solid rgba(214,230,255,.95);
+      border-radius: 12px;
+      padding:10px 11px;
+      outline:none;
+      font-size:13.5px;
+    }
+    select:focus,input[type="text"]:focus{
+      border-color: rgba(42,120,200,.45);
+      box-shadow: 0 0 0 4px rgba(42,120,200,.12);
+    }
+
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+    .row > *{flex:1}
+
+    .quote{
+      border:1px solid rgba(42,120,200,.22);
+      background:rgba(42,120,200,.06);
+      border-radius: 14px;
+      padding:12px 12px;
+      line-height:1.55;
+      font-family: var(--mono);
+      font-size:13px;
+    }
+
+    .mini{margin-top:10px;color:var(--muted);font-size:12.5px;line-height:1.55}
+
+    .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    button{
+      border:1px solid rgba(214,230,255,.95);
+      background:rgba(255,255,255,.92);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:800;
+      font-size:13px;
+      color:var(--ink);
+    }
+    button:hover{background:#fff}
+    button.good{
+      border-color: rgba(33,94,85,.22);
+      background: rgba(33,94,85,.08);
+    }
+    button.good:hover{background: rgba(33,94,85,.12)}
+    button.danger{
+      border-color: rgba(180,40,40,.22);
+      background: rgba(180,40,40,.06);
+    }
+    button.danger:hover{background: rgba(180,40,40,.10)}
+
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+      margin-top:14px;
+    }
+    @media (max-width:520px){ .stats{grid-template-columns:1fr} }
+    .stat{
+      border:1px solid rgba(214,230,255,.95);
+      background:rgba(255,255,255,.85);
+      border-radius:14px;
+      padding:12px;
+    }
+    .stat .k{color:var(--muted);font-size:12px}
+    .stat .v{margin-top:6px;font-size:18px;font-weight:900}
+
+    .progress{
+      margin-top:12px;
+      height:12px;border-radius:999px;
+      border:1px solid rgba(214,230,255,.95);
+      background:rgba(0,0,0,.03);
+      overflow:hidden;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(33,94,85,.92), rgba(42,120,200,.90));
+    }
+
+    .resetBox{
+      border:1px solid rgba(42,120,200,.25);
+      background: rgba(42,120,200,.08);
+      border-radius:14px;
+      padding:13px;
+      line-height:1.55;
+      font-size:13px;
+    }
+
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      border-radius:16px;
+      overflow:hidden;
+      border:1px solid rgba(214,230,255,.95);
+      background:#fff;
+    }
+    thead th{
+      background: rgba(42,120,200,.08);
+      color: var(--muted);
+      font-size:12px;
+      text-align:left;
+      padding:11px 9px;
+      border-bottom:1px solid rgba(214,230,255,.95);
+      white-space:nowrap;
+    }
+    tbody td{
+      padding:10px 9px;
+      border-bottom:1px solid rgba(214,230,255,.75);
+      vertical-align:top;
+      font-size:13px;
+    }
+    tbody tr:nth-child(even) td{ background: rgba(0,0,0,.012); }
+    tbody tr:last-child td{border-bottom:0}
+
+    .daycell{font-weight:900;white-space:nowrap}
+    .tag{
+      display:inline-block;
+      margin-left:6px;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid rgba(214,230,255,.95);
+      background: rgba(0,0,0,.02);
+      color:var(--muted);
+      font-size:11px;
+      max-width:560px;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+      vertical-align:middle;
+    }
+
+    .chk{display:flex;gap:8px;align-items:center}
+    input[type="checkbox"]{width:18px;height:18px;accent-color: var(--accent);cursor:pointer}
+
+    .scorepill{
+      display:inline-block;
+      font-family: var(--mono);
+      font-size:12px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(214,230,255,.95);
+      background: rgba(0,0,0,.02);
+      white-space:nowrap;
+    }
+
+    .footer{margin-top:14px;color:var(--muted);font-size:12.5px;line-height:1.55}
+    .hidden{display:none !important;}
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>Zerizut (Alacrity) — 14-Day Mussar Tracker</h1>
+      <div class="sub">
+        Daily reading + focus phrase + kabbalah + tiny win.
+        <b>No data collection.</b> Saves only to your browser (localStorage). Works offline.
+      </div>
+      <div class="badgeRow">
+        <div class="badge">14 days</div>
+        <div class="badge">Streak (ending today) + progress</div>
+        <div class="badge">10-second reset</div>
+        <div class="badge">Swift + steady + wise</div>
+      </div>
+    </div>
+    <div class="badgeRow">
+      <div class="badge"><span style="font-family:var(--mono)">Ctrl</span> + <span style="font-family:var(--mono)">S</span> to save file</div>
+      <div class="badge">Local-only</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Daily Setup (Reading • Focus Phrase • Kabbalah)</h2>
+
+      <div class="row">
+        <div style="flex:1.3">
+          <label>Today’s reading line (14 chosen from your pool; rotates Day 1–14)</label>
+          <div class="quote" id="readingQuote"></div>
+        </div>
+        <div style="min-width:170px;flex:.7">
+          <label>Reading day</label>
+          <select id="readingDay"></select>
+          <div class="mini" id="autoDayNote"></div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <div>
+          <label>Choose a focus phrase</label>
+          <select id="phraseSelect"></select>
+        </div>
+        <div>
+          <label>Or write your own</label>
+          <input type="text" id="customPhrase" placeholder='e.g., "Start before you’re ready."' />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <div>
+          <label>Your kabbalah (tiny daily commitment)</label>
+          <input type="text" id="kabbalah" placeholder='e.g., "Start the first meaningful task within 5 minutes."' />
+        </div>
+      </div>
+
+      <div class="btnrow">
+        <button class="good" id="saveSetup">Save setup</button>
+        <button id="jumpToday">Jump to today</button>
+        <button id="exportBtn">Export (backup)</button>
+        <button id="importBtn">Import</button>
+        <input type="file" id="importFile" accept="application/json" class="hidden" />
+        <button class="danger" id="resetAll">Reset all</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="k">Total score</div>
+          <div class="v" id="totalScore">0 / 70</div>
+        </div>
+        <div class="stat">
+          <div class="k">Streak</div>
+          <div class="v" id="streak">0 days</div>
+        </div>
+        <div class="stat">
+          <div class="k">5-point days</div>
+          <div class="v" id="perfectDays">0</div>
+        </div>
+      </div>
+
+      <div class="progress" aria-label="progress">
+        <div class="bar" id="progressBar"></div>
+      </div>
+      <div class="mini" id="progressText">Progress: 0%</div>
+
+      <div class="mini">
+        Scoring per day: Reading <b>1</b> + Phrase <b>1</b> + Kabbalah <b>2</b> + Win logged <b>1</b> = <b>5 max</b>.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>10-Second Zerizut Reset (Procrastination)</h2>
+      <div class="resetBox">
+        <b>1)</b> “I’m stalling.”<br/>
+        <b>2)</b> “Smallest first step?”<br/>
+        <b>3)</b> Do it now: open the doc • write 1 sentence • start timer for 2 minutes.
+        <div style="margin-top:10px;color:var(--muted)">
+          Anchor phrase: <b id="anchorPhrase"></b>
+        </div>
+      </div>
+
+      <div class="footer" style="margin-top:12px">
+        <b>Privacy:</b> No web requests. Data stored only in your browser (localStorage).
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>14-Day Tracker</h2>
+    <div style="overflow:auto;border-radius:16px">
+      <table>
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Read?</th>
+            <th>Said phrase?</th>
+            <th>Did kabbalah?</th>
+            <th>One Zerizut win</th>
+            <th>Energy (1–5)</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="footer">
+      Tip: Zerizut is swift + steady. If you feel frantic, scale the step down.
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  // ====== YOUR FOCUS PHRASE OPTIONS ======
+  const phraseOptions = [
+    "If not now, when?",
+    "Energy follows action.",
+    "Momentum is medicine.",
+    "Progress, not perfection.",
+    "History favors the bold.",
+    "Light it up.",
+    "Start before you’re ready."
+  ];
+
+  // ====== YOUR 20 READING LINES (pool); tracker chooses 14 unique ======
+  const readingPool = [
+    "Zerizut is the quality of being quick to take action and having the energy to persist to the finish.",
+    "It serves as the activating force that can ignite the practice of any other middah.",
+    "Run, and not walk, to do the right thing, even if you might not feel enthusiastic initially.",
+    "Through outer action, enthusiasm will begin to blossom deep within.",
+    "Jump up to do the good that is at hand, quickly and cheerfully, even when tempted to procrastinate.",
+    "Alacrity does not depend on one’s feet but on one’s mind.",
+    "Living a life of alacrity means engagement even when we might wish not to engage.",
+    "Acting with zerizut causes even our most mundane actions to glow with holiness.",
+    "Small steps with consistency are more important than quantity.",
+    "Just do it, enthusiastically!",
+    "If not now, when?",
+    "Zerizut has the power to awaken and sustain our spiritual muscles.",
+    "Balanced enthusiasm is action done with a full throttle once review and decision have set the right course.",
+    "Zerizut is the fuel it takes to sustain \"doing good\" against habitual low-energy tendencies.",
+    "Freeing our hearts of other thoughts clears a pathway for a zealous engagement with our choices.",
+    "Awareness brings one to enthusiasm.",
+    "The enthusiasm we bring to our activities and to our lives is really a matter of choice.",
+    "Awareness of gifts and gratitude motivates us to be active in the cause of goodness.",
+    "Real Mussar is making the heart feel what the mind knows.",
+    "Remember what the sages say: \"the day is short, and the task is great\"."
+  ];
+
+  const STORAGE_KEY = "zerizut_14day_tracker_blue_v1";
+
+  const blankDay = () => ({
+    didRead:false,
+    didPhrase:false,
+    didKabbalah:false,
+    win:"",
+    energy:""
+  });
+
+  const defaultState = {
+    version: 1,
+    createdAt: new Date().toISOString(),
+    setup: {
+      readingDay: "1",
+      phraseSelect: phraseOptions[0] || "If not now, when?",
+      customPhrase: "",
+      kabbalah: ""
+    },
+    chosenReadings: [],
+    days: Array.from({length:14}, blankDay)
+  };
+
+  function mulberry32(seed){
+    return function(){
+      let t = seed += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hashStringToSeed(str){
+    let h = 2166136261;
+    for(let i=0;i<str.length;i++){
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function pick14UniqueReadings(seedStr){
+    const seed = hashStringToSeed(seedStr);
+    const rand = mulberry32(seed);
+    const arr = readingPool.slice();
+    for(let i=arr.length-1; i>0; i--){
+      const j = Math.floor(rand() * (i+1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr.slice(0, 14);
+  }
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw){
+        const s = structuredClone(defaultState);
+        s.chosenReadings = pick14UniqueReadings(s.createdAt);
+        return s;
+      }
+      const s = JSON.parse(raw);
+
+      if(!s.createdAt) s.createdAt = new Date().toISOString();
+      if(!s.setup) s.setup = structuredClone(defaultState.setup);
+
+      if(!Array.isArray(s.chosenReadings) || s.chosenReadings.length !== 14){
+        s.chosenReadings = pick14UniqueReadings(s.createdAt);
+      }
+
+      if(!Array.isArray(s.days) || s.days.length !== 14){
+        s.days = Array.from({length:14}, (_,i)=> s.days?.[i] ?? blankDay());
+      }
+      s.days = s.days.map(d => ({
+        didRead: !!d.didRead,
+        didPhrase: !!d.didPhrase,
+        didKabbalah: !!d.didKabbalah,
+        win: (d.win ?? "").toString(),
+        energy: (d.energy ?? "").toString()
+      }));
+
+      return s;
+    }catch(e){
+      const s = structuredClone(defaultState);
+      s.chosenReadings = pick14UniqueReadings(s.createdAt);
+      return s;
+    }
+  }
+
+  let state = load();
+  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+  function getTodayIndex(){
+    const created = new Date(state.createdAt || new Date().toISOString());
+    const now = new Date();
+    const msPerDay = 24*60*60*1000;
+    const diff = Math.floor((now - created) / msPerDay);
+    return Math.max(0, Math.min(13, diff));
+  }
+
+  // DOM
+  const readingQuote = document.getElementById("readingQuote");
+  const readingDay = document.getElementById("readingDay");
+  const autoDayNote = document.getElementById("autoDayNote");
+
+  const phraseSelect = document.getElementById("phraseSelect");
+  const customPhrase = document.getElementById("customPhrase");
+  const kabbalah = document.getElementById("kabbalah");
+  const anchorPhrase = document.getElementById("anchorPhrase");
+
+  const saveSetupBtn = document.getElementById("saveSetup");
+  const jumpTodayBtn = document.getElementById("jumpToday");
+  const exportBtn = document.getElementById("exportBtn");
+  const importBtn = document.getElementById("importBtn");
+  const importFile = document.getElementById("importFile");
+  const resetAllBtn = document.getElementById("resetAll");
+
+  const tbody = document.getElementById("tbody");
+  const totalScoreEl = document.getElementById("totalScore");
+  const streakEl = document.getElementById("streak");
+  const perfectDaysEl = document.getElementById("perfectDays");
+  const progressBar = document.getElementById("progressBar");
+  const progressText = document.getElementById("progressText");
+
+  // init dropdowns
+  for(let i=1;i<=14;i++){
+    const opt = document.createElement("option");
+    opt.value = String(i);
+    opt.textContent = "Day " + i;
+    readingDay.appendChild(opt);
+  }
+  phraseOptions.forEach(p=>{
+    const opt = document.createElement("option");
+    opt.value = p;
+    opt.textContent = p;
+    phraseSelect.appendChild(opt);
+  });
+
+  function effectivePhrase(){
+    const c = (state.setup.customPhrase || "").trim();
+    return c.length ? c : (state.setup.phraseSelect || phraseOptions[0] || "If not now, when?");
+  }
+
+  function renderReading(){
+    const idx = Math.max(1, Math.min(14, parseInt(state.setup.readingDay || "1",10))) - 1;
+    readingDay.value = String(idx+1);
+    readingQuote.textContent = state.chosenReadings[idx] || "";
+    const today = getTodayIndex() + 1;
+    autoDayNote.textContent = `Auto today = Day ${today} (based on when this tracker was first created).`;
+  }
+
+  function dayScore(d){
+    let s=0;
+    if(d.didRead) s+=1;
+    if(d.didPhrase) s+=1;
+    if(d.didKabbalah) s+=2;
+    if((d.win||"").trim().length) s+=1;
+    return s;
+  }
+
+  function compute(){
+    const scores = state.days.map(dayScore);
+    const total = scores.reduce((a,b)=>a+b,0);
+    const perfect = scores.filter(x=>x===5).length;
+
+    // streak ending today
+    const todayIndex = getTodayIndex();
+    let streak = 0;
+    for(let i=todayIndex; i>=0; i--){
+      if(scores[i] > 0) streak++;
+      else break;
+    }
+
+    const pct = Math.round((total/70)*100);
+    return {scores,total,perfect,streak,pct};
+  }
+
+  function renderStats(){
+    const {total,perfect,streak,pct} = compute();
+    totalScoreEl.textContent = `${total} / 70`;
+    perfectDaysEl.textContent = String(perfect);
+    streakEl.textContent = `${streak} day${streak===1?"":"s"}`;
+    progressBar.style.width = pct + "%";
+    progressText.textContent = `Progress: ${pct}%`;
+    anchorPhrase.textContent = effectivePhrase();
+  }
+
+  function escapeAttr(s){
+    return (s ?? "").toString()
+      .replaceAll("&","&amp;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;");
+  }
+
+  function renderTable(){
+    tbody.innerHTML = "";
+    const {scores} = compute();
+
+    for(let i=0;i<14;i++){
+      const d = state.days[i];
+      const readingTag = state.chosenReadings[i] || "";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="daycell">Day ${i+1}<span class="tag" title="${escapeAttr(readingTag)}">${escapeAttr(readingTag)}</span></td>
+        <td>
+          <div class="chk">
+            <input type="checkbox" id="read_${i}" ${d.didRead?"checked":""}/>
+            <span style="color:var(--muted);font-size:12px">2 min</span>
+          </div>
+        </td>
+        <td>
+          <div class="chk">
+            <input type="checkbox" id="phrase_${i}" ${d.didPhrase?"checked":""}/>
+            <span style="color:var(--muted);font-size:12px">said it</span>
+          </div>
+        </td>
+        <td>
+          <div class="chk">
+            <input type="checkbox" id="kab_${i}" ${d.didKabbalah?"checked":""}/>
+            <span style="color:var(--muted);font-size:12px">did it</span>
+          </div>
+        </td>
+        <td><input type="text" id="win_${i}" value="${escapeAttr(d.win)}" placeholder="One small win…"></td>
+        <td><input type="text" id="energy_${i}" value="${escapeAttr(d.energy)}" placeholder="1–5" inputmode="numeric"></td>
+        <td><span class="scorepill" id="score_${i}">${scores[i]} / 5</span></td>
+      `;
+      tbody.appendChild(tr);
+      wireRow(i);
+    }
+  }
+
+  function updateRow(i){
+    const scoreEl = document.getElementById(`score_${i}`);
+    if(scoreEl) scoreEl.textContent = `${dayScore(state.days[i])} / 5`;
+    renderStats();
+    save();
+  }
+
+  function wireRow(i){
+    const readCb = document.getElementById(`read_${i}`);
+    const phraseCb = document.getElementById(`phrase_${i}`);
+    const kabCb = document.getElementById(`kab_${i}`);
+    const win = document.getElementById(`win_${i}`);
+    const energy = document.getElementById(`energy_${i}`);
+
+    readCb.addEventListener("change", ()=>{ state.days[i].didRead = !!readCb.checked; updateRow(i); });
+    phraseCb.addEventListener("change", ()=>{ state.days[i].didPhrase = !!phraseCb.checked; updateRow(i); });
+    kabCb.addEventListener("change", ()=>{ state.days[i].didKabbalah = !!kabCb.checked; updateRow(i); });
+
+    win.addEventListener("input", ()=>{ state.days[i].win = win.value; updateRow(i); });
+
+    energy.addEventListener("input", ()=>{
+      const raw = energy.value.trim();
+      if(raw === ""){
+        state.days[i].energy = "";
+      } else if(/^\d+$/.test(raw)){
+        let n = parseInt(raw,10);
+        n = Math.max(1, Math.min(5, n));
+        state.days[i].energy = String(n);
+        if(String(n) !== raw) energy.value = String(n);
+      } else {
+        energy.value = state.days[i].energy || "";
+      }
+      updateRow(i);
+    });
+  }
+
+  function renderSetup(){
+    // default reading day = today the first time
+    if(!state.setup.readingDay){
+      state.setup.readingDay = String(getTodayIndex() + 1);
+    }
+
+    readingDay.value = state.setup.readingDay || "1";
+    phraseSelect.value = state.setup.phraseSelect || (phraseOptions[0] || "If not now, when?");
+    customPhrase.value = state.setup.customPhrase || "";
+    kabbalah.value = state.setup.kabbalah || "";
+
+    renderReading();
+    renderStats();
+  }
+
+  // events
+  readingDay.addEventListener("change", ()=>{
+    state.setup.readingDay = readingDay.value;
+    renderReading();
+    save();
+  });
+  phraseSelect.addEventListener("change", ()=>{
+    state.setup.phraseSelect = phraseSelect.value;
+    renderStats();
+    save();
+  });
+  customPhrase.addEventListener("input", ()=>{
+    state.setup.customPhrase = customPhrase.value;
+    renderStats();
+    save();
+  });
+  kabbalah.addEventListener("input", ()=>{
+    state.setup.kabbalah = kabbalah.value;
+    save();
+  });
+
+  saveSetupBtn.addEventListener("click", ()=>{
+    state.setup.readingDay = readingDay.value;
+    state.setup.phraseSelect = phraseSelect.value;
+    state.setup.customPhrase = customPhrase.value;
+    state.setup.kabbalah = kabbalah.value;
+    save();
+    renderStats();
+    alert("Saved. (Local only — this device/browser)");
+  });
+
+  jumpTodayBtn.addEventListener("click", ()=>{
+    const idx = getTodayIndex();
+    const row = tbody.children[idx];
+    if(row) row.scrollIntoView({behavior:"smooth", block:"center"});
+    state.setup.readingDay = String(idx + 1);
+    readingDay.value = state.setup.readingDay;
+    renderReading();
+    save();
+  });
+
+  exportBtn.addEventListener("click", ()=>{
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "zerizut-14day-backup.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  importBtn.addEventListener("click", ()=> importFile.click());
+  importFile.addEventListener("change", async ()=>{
+    const file = importFile.files?.[0];
+    if(!file) return;
+    try{
+      const text = await file.text();
+      const imported = JSON.parse(text);
+      if(!imported || !Array.isArray(imported.days) || imported.days.length !== 14) throw new Error("Invalid backup file.");
+      if(!imported.createdAt) imported.createdAt = new Date().toISOString();
+      if(!Array.isArray(imported.chosenReadings) || imported.chosenReadings.length !== 14){
+        imported.chosenReadings = pick14UniqueReadings(imported.createdAt);
+      }
+      state = imported;
+      save();
+      renderSetup();
+      renderTable();
+      alert("Imported successfully.");
+    }catch(e){
+      alert("Import failed: " + (e.message || "Invalid JSON"));
+    }finally{
+      importFile.value = "";
+    }
+  });
+
+  resetAllBtn.addEventListener("click", ()=>{
+    const ok = confirm("Reset ALL saved entries for this tracker in this browser? This cannot be undone.");
+    if(!ok) return;
+    state = structuredClone(defaultState);
+    state.chosenReadings = pick14UniqueReadings(state.createdAt);
+    state.setup.readingDay = String(getTodayIndex() + 1);
+    save();
+    renderSetup();
+    renderTable();
+  });
+
+  // first render
+  if(!Array.isArray(state.chosenReadings) || state.chosenReadings.length !== 14){
+    state.chosenReadings = pick14UniqueReadings(state.createdAt);
+    save();
+  }
+  renderSetup();
+  renderTable();
+})();
+</script>
+</body>
+</html>
